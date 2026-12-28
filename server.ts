@@ -2,6 +2,7 @@
 // Env:
 //   DATABASE_URL        Railway Postgres (reference ${{Postgres.DATABASE_URL}})
 //   SITE_URL            e.g. https://etalage.studio  (falls back to the Railway domain)
+//   REDIRECT_TO_SITE_URL  "1" = 301 every other host (www, *.up.railway.app) to SITE_URL
 //   ADMIN_PASSWORD      password for /admin (user "admin"); admin is off until set
 //   RESEND_API_KEY      optional: email notification for every new request
 //   NOTIFY_EMAIL        optional: where notifications go
@@ -177,6 +178,11 @@ Bun.serve({
     const p = url.pathname;
     try {
       if (p === "/healthz") return new Response("ok");
+      // one canonical address: send www / railway.app visitors to SITE_URL (turn on with REDIRECT_TO_SITE_URL=1 once the domain works)
+      if (Bun.env.REDIRECT_TO_SITE_URL === "1") {
+        const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").toLowerCase();
+        if (host && host !== new URL(SITE_URL).host) return Response.redirect(SITE_URL + p + url.search, 301);
+      }
       if (p === "/api/request" && req.method === "POST") return await handleRequest(req, ip);
       if (p === "/admin" || p.startsWith("/admin/")) return await admin(req, url);
       if (p === "/robots.txt") return new Response(robots, { headers: { "Content-Type": "text/plain", ...SEC } });
