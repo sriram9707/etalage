@@ -74,7 +74,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 </style>
 <nav id="nav">
 <div class="wrap">
-<a class="logo" href="#">Etalage<span>.</span></a>
+<a class="logo" href="#" translate="no">Etalage<span>.</span></a>
 <div class="nr">
 <div class="nl">
 <a data-en="Work" data-nl="Werk" href="#work">Work</a>
@@ -82,7 +82,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 <a data-en="Process" data-nl="Werkwijze" href="#process">Process</a>
 <a data-en="Contact" data-nl="Contact" href="#request">Contact</a>
 </div>
-<div aria-label="Language" class="lang" role="group">
+<div aria-label="Language" class="lang" role="group" translate="no">
 <button class="on" data-lang="en" type="button">EN</button>
 <button class="" data-lang="nl" type="button">NL</button>
 </div>
@@ -232,6 +232,7 @@ section{padding:clamp(72px,10vw,140px) 0}
 .meta small{display:block;color:var(--muted);font-size:.85rem}
 .ctag{flex:none;padding:5px 11px;border:1px solid rgba(255,106,77,.45);border-radius:99px;font-size:.75rem;color:var(--red2)}
 @media(max-width:860px){.card,.card.w7,.card.w5{grid-column:1/-1}.shot{height:clamp(260px,70vw,420px)}}
+@media(max-width:860px){.card .bw,.card.w5 .bw{left:6%;right:6%;top:8%;opacity:1;filter:none}.card .ph,.card.w7 .ph,.card.w5 .ph{left:auto;top:auto;right:4%;bottom:5%;width:24%;transform:none;padding:5px;border-radius:18px}.card .ph video,.card .ph img{border-radius:14px}.card:hover .ph,.card.w5:hover .ph{transform:none}}
 </style>
 <section id="work">
 <div class="wrap">
@@ -496,7 +497,7 @@ footer .row{display:flex;justify-content:center;gap:10px 28px;flex-wrap:wrap;col
 </style>
 <footer>
 <div class="wrap">
-<div aria-hidden="true" class="big">Etalage<span>.</span></div>
+<div aria-hidden="true" class="big" translate="no">Etalage<span>.</span></div>
 <div class="row">
 <span>© <span id="yr"></span> Etalage Studio</span>
 <a href="mailto:srisbusiness99@gmail.com">srisbusiness99@gmail.com</a>
@@ -545,6 +546,9 @@ footer .row{display:flex;justify-content:center;gap:10px 28px;flex-wrap:wrap;col
   // gallery: load and play videos when visible
   const gvids=[...document.querySelectorAll(".gallery video")];
   if("IntersectionObserver" in window&&!still){const gio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;const p=v.play();if(p&&p.catch)p.catch(()=>{});}else{try{v.pause();}catch(x){}}}),{threshold:0.25});gvids.forEach(v=>gio.observe(v));}
+  // iOS Low Power Mode / data saver blocks autoplay: start visible videos on the first touch or scroll
+  if(!still){const kick=()=>{document.querySelectorAll("#lapScr video.on,#phScr video.on").forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{});});gvids.forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){if(!v.src)v.src=v.dataset.src;const p=v.play();if(p&&p.catch)p.catch(()=>{});}});};
+    ["touchstart","pointerdown","scroll","keydown"].forEach(t=>window.addEventListener(t,kick,{passive:true}));}
   const pkgMap={website:"Website (from €1.500)",webshop:"Webshop (from €2.000)",care:"Care plan only"};
   document.querySelectorAll("[data-pkg]").forEach(a=>a.addEventListener("click",()=>{document.getElementById("pkg").value=pkgMap[a.dataset.pkg];}));
   document.getElementById("yr").textContent=new Date().getFullYear();
