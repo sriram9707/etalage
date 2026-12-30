@@ -114,6 +114,7 @@ async function handleRequest(req: Request, ip: string) {
     }
   } catch { return Response.json({ ok: false, error: "bad_request" }, { status: 400 }); }
   if (clip(f._gotcha)) return Response.json({ ok: true }); // honeypot: pretend success for bots
+  { const t = Number(clip(f._t)); if (!t || t < 4000) { console.log("spam blocked (filled too fast):", ip); return Response.json({ ok: true }); } } // time trap: humans need >4s on the page
   const r = {
     name: clip(f.name, 120), business: clip(f.business, 160), email: clip(f.email, 200), phone: clip(f.phone, 40),
     business_type: clip(f.business_type, 80), current_site: clip(f.current_site, 300),
